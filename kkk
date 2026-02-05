@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Skrzynki</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:radial-gradient(circle at top,#1f2937,#020617);color:#fff;min-height:100vh}
+
+/* --- TOPBAR --- */
+.topbar{
+position:fixed;top:0;left:0;width:100%;height:60px;
+background:rgba(0,0,0,.6);display:flex;justify-content:space-between;
+align-items:center;padding:0 30px;backdrop-filter:blur(6px);z-index:1000
+}
+.tabs{display:flex;gap:40px}
+.tab{cursor:pointer;opacity:.7}
+.tab.active,.tab:hover{opacity:1}
+.balance{display:flex;gap:15px;align-items:center}
+.balance button{padding:6px 14px;border-radius:999px;border:none;
+background:#22c55e;font-weight:bold;cursor:pointer}
+
+/* --- BACK X --- */
+.back-x{
+position:fixed;top:70px;left:20px;font-size:28px;cursor:pointer;
+z-index:1000;display:none;opacity:.8
+}
+
+/* --- CASES --- */
+.cases{margin-top:120px;display:flex;justify-content:center;gap:30px}
+.case{
+width:220px;height:120px;border-radius:14px;
+background:linear-gradient(135deg,#f59e0b,#b45309);
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+cursor:pointer;font-weight:bold
+}
+.case small{opacity:.8}
+
+/* --- CASE VIEW --- */
+.case-view{display:none;margin-top:120px;text-align:center;position:relative}
+.case-big{
+width:260px;height:140px;margin:0 auto 20px;
+background:rgba(255,255,255,.08);
+border-radius:12px;display:flex;flex-direction:column;
+align-items:center;justify-content:center
+}
+.line{width:80%;margin:20px auto;border-top:2px solid rgba(255,255,255,.2)}
+.center-arrow{margin-bottom:10px;font-size:22px}
+
+/* --- MULTI OPEN --- */
+#multiOpen{display:flex;gap:2px;justify-content:center;margin-bottom:10px}
+#multiOpen div{
+border:2px solid #fff;width:30px;height:30px;display:flex;
+align-items:center;justify-content:center;cursor:pointer;font-weight:bold
+}
+
+/* --- ROLLER --- */
+.roller-container{
+width:80%;margin:0 auto;overflow:hidden;
+border:2px solid rgba(255,255,255,.15);
+border-radius:12px;background:#020617;position:relative;margin-bottom:5px
+}
+.roller{display:flex;transition:transform 4s cubic-bezier(.1,.9,.2,1)}
+.item{
+min-width:140px;height:100px;margin:10px;border-radius:10px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+font-weight:bold
+}
+.item span{font-size:12px;opacity:.8}
+.common{background:#334155}
+.rare{background:#2563eb}
+.epic{background:#7c3aed}
+.legendary{background:#f59e0b;box-shadow:0 0 20px #f59e0b}
+
+/* STRZAŁKI W ROLLERZE - TYLKO DWA */
+.roller-arrows-wrapper {
+    position: relative;
+    width: 80%;
+    margin: 0 auto;
+    min-height: 130px; /* Wysokość dla jednego rollera */
+}
+
+.multi-roller-container {
+    width: 100%;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    background: #020617;
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.global-arrow {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #22c55e;
+    font-size: 24px;
+    font-weight: bold;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.global-arrow.top {
+    top: -15px;
+}
+
+.global-arrow.bottom {
+    bottom: -15px;
+}
+
+/* Linia łącząca strzałki */
+.arrow-connector {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    background: #22c55e;
+    z-index: 9;
+    pointer-events: none;
+}
+
+/* --- BUTTONS --- */
+.open-btn-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.open-btn{
+padding:12px 32px;border:none;border-radius:999px;
+background:#22c55e;font-weight:bold;cursor:pointer;
+margin-top: 10px;
+}
+
+/* --- DROP LIST --- */
+.drop-list{
+width:80%;margin:30px auto;
+display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:15px
+}
+
+/* --- INVENTORY --- */
+.inventory-btn{
+position:fixed;bottom:20px;left:50%;
+transform:translateX(-50%);
+padding:12px 30px;background:rgba(255,255,255,.1);
+border-radius:25px;cursor:pointer;z-index:1000
+}
+.inventory{
+position:fixed;bottom:-420px;left:50%;
+transform:translateX(-50%);
+width:720px;height:400px;background:rgba(0,0,0,.95);
+border-radius:18px 18px 0 0;
+padding:20px;transition:.35s;z-index:999;
+display: flex;
+flex-direction: column;
+}
+.inventory.open{bottom:0}
+.inventory-content {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    padding-right: 5px;
+}
+.inventory-grid{
+display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+gap:10px;
+}
+.inv-item{
+height:80px;border-radius:10px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+cursor:pointer
+}
+.inv-item.selected{outline:3px solid #22c55e}
+.inventory-actions{
+display:flex;justify-content:flex-end;gap:15px
+}
+.inventory-actions button{
+padding:10px 20px;border:none;border-radius:12px;
+font-weight:bold;cursor:pointer
+}
+.sell{background:#ef4444}
+.select{background:#22c55e}
+
+/* --- TOPUP --- */
+.topup{display:none;margin-top:120px;text-align:center}
+.topup button{
+margin:10px;padding:14px 28px;border-radius:14px;border:none;
+font-weight:bold;cursor:pointer
+}
+
+/* --- DROP MODAL --- */
+.drop-modal{
+position:fixed;inset:0;background:rgba(0,0,0,.75);
+display:none;align-items:center;justify-content:center;z-index:2000
+}
+.drop-box{
+width:320px;background:#020617;border-radius:18px;padding:20px;
+position:relative;text-align:center
+}
+.drop-box .title{position:absolute;top:10px;left:15px;font-size:14px;opacity:.8}
+.drop-box .close{position:absolute;top:10px;right:15px;cursor:pointer;font-size:18px}
+.drop-box .big-item{margin:40px auto 20px}
+.drop-box .sell-all-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #ef4444;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+.drop-box .close-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #22c55e;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+<div class="tabs">
+<div class="tab active" onclick="showCases()">Skrzynki</div>
+</div>
+<div class="balance">
+<div id="balanceText">Saldo: 0 PLN</div>
+<button onclick="showTopup()">Doładuj</button>
+</div>
+</div>
+
+<div class="back-x" id="backX" onclick="showCases()">✕</div>
+
+<div class="cases" id="cases"></div>
+
+<div class="case-view" id="caseView">
+<div class="case-big" id="caseTitle"></div>
+<div id="multiOpen"></div>
+<div class="open-btn-container">
+    <button class="open-btn" id="openBtn" onclick="openSpin()">Otwórz skrzynkę</button>
+</div>
+<div class="line"></div>
+<div id="rollersWrapper"></div>
+<div class="drop-list" id="dropList"></div>
+</div>
+
+<div class="topup" id="topup">
+<h2>Doładuj saldo</h2>
+<button onclick="addBalance(10)">10 PLN</button>
+<button onclick="addBalance(20)">20 PLN</button>
+<button onclick="addBalance(50)">50 PLN</button>
+<button onclick="addBalance(100)">100 PLN</button>
+</div>
+
+<div class="inventory-btn" onclick="toggleInventory()">Ekwipunek</div>
+<div class="inventory" id="inventory">
+<div class="inventory-content">
+    <div class="inventory-grid" id="inventoryItems"></div>
+</div>
+<div class="inventory-actions">
+<button class="select" onclick="selectAll()">Select all</button>
+<button class="sell" onclick="sellSelected()">Sell</button>
+</div>
+</div>
+
+<div class="drop-modal" id="dropModal">
+<div class="drop-box">
+<div class="title">Twój drop</div>
+<div class="close" onclick="closeDrop()">✕</div>
+<div class="big-item" id="dropContent"></div>
+<button class="sell-all-btn" onclick="sellAllDrops()">Sprzedaj wszystko</button>
+<button class="close-btn" onclick="closeDrop()">Zamknij okno</button>
+</div>
+</div>
+
+<script>
+/* --- STATE + LOCALSTORAGE --- */
+let balance = Number(localStorage.getItem('case_balance')) || 0
+let inventory = JSON.parse(localStorage.getItem('case_inventory')) || []
+let currentCase = null
+let multiCount = 1
+let lastWonItems = [] // Przechowuje ostatnio wygrane przedmioty
+
+const inventoryEl = document.getElementById('inventory')
+const rollersWrapper = document.getElementById('rollersWrapper')
+const openBtnEl = document.getElementById('openBtn')
+const multiOpenEl = document.getElementById('multiOpen')
+
+const casesData=[
+{name:'Case #1',price:10},
+{name:'Case #2',price:20},
+{name:'Case #3',price:50}
+]
+
+const items=[
+{name:'Pistol | Gray',rarity:'common',chance:50,price:5},
+{name:'SMG | Blue',rarity:'rare',chance:30,price:20},
+{name:'Rifle | Purple',rarity:'epic',chance:15,price:80},
+{name:'Knife | Gold',rarity:'legendary',chance:5,price:400}
+]
+
+function saveState(){
+localStorage.setItem('case_balance', balance)
+localStorage.setItem('case_inventory', JSON.stringify(inventory))
+}
+
+function weightedRandom(){
+let r=Math.random()*100,sum=0
+for(let i of items){sum+=i.chance;if(r<=sum)return i}
+}
+
+function renderCases(){
+cases.innerHTML=''
+casesData.forEach(c=>{
+let d=document.createElement('div')
+d.className='case'
+d.innerHTML=`${c.name}<small>${c.price} PLN</small>`
+d.onclick=()=>openCase(c)
+cases.appendChild(d)
+})
+}
+
+function renderMultiOpen() {
+    multiOpenEl.innerHTML = ''
+    for(let i=1;i<=5;i++){
+        let sq = document.createElement('div')
+        sq.textContent = i
+        if(i===multiCount)sq.style.background='#22c55e'
+        sq.onclick = ()=>{multiCount=i; renderMultiOpen(); updateOpenBtn(); showRollers()}
+        multiOpenEl.appendChild(sq)
+    }
+}
+
+function updateOpenBtn(){
+    if (currentCase) {
+        openBtnEl.textContent = `Otwórz skrzynkę ${currentCase.price*multiCount} PLN`
+    }
+}
+
+// Funkcja do wyświetlania pustych rollerów
+function showRollers() {
+    rollersWrapper.innerHTML = ''
+    
+    if (multiCount > 0) {
+        // Tworzymy kontener dla strzałek
+        let arrowsWrapper = document.createElement('div')
+        arrowsWrapper.className = 'roller-arrows-wrapper'
+        
+        // Dodajemy strzałki TYLKO JEDNĄ NA GÓRZE I JEDNĄ NA DOLE
+        let arrowTop = document.createElement('div')
+        arrowTop.className = 'global-arrow top'
+        arrowTop.textContent = '▼'
+        arrowsWrapper.appendChild(arrowTop)
+        
+        let arrowBottom = document.createElement('div')
+        arrowBottom.className = 'global-arrow bottom'
+        arrowBottom.textContent = '▲'
+        arrowsWrapper.appendChild(arrowBottom)
+        
+        // Dodajemy linię łączącą strzałki (tylko dla multiCount > 1)
+        if (multiCount > 1) {
+            let connector = document.createElement('div')
+            connector.className = 'arrow-connector'
+            connector.style.height = (multiCount * 130 - 30) + 'px' // 130px na roller minus odstępy
+            connector.style.top = '15px' // Zaczyna się pod górną strzałką
+            arrowsWrapper.appendChild(connector)
+        }
+        
+        // Tworzymy puste rollery
+        for(let j=0;j<multiCount;j++){
+            let rollerDiv = document.createElement('div')
+            rollerDiv.className = 'multi-roller-container'
+            rollerDiv.style.marginBottom = (j === multiCount-1 ? '5px' : '10px')
+            
+            let rollerLine = document.createElement('div')
+            rollerLine.className='roller'
+            rollerLine.id = `empty-roller-${j}`
+            
+            // Generujemy puste przedmioty
+            const totalItems = 60
+            
+            for(let i=0;i<totalItems;i++){
+                let it = weightedRandom()
+                let d=document.createElement('div')
+                d.className=`item ${it.rarity}`
+                d.innerHTML=`${it.name}<span>${it.price} PLN</span>`
+                rollerLine.appendChild(d)
+            }
+            
+            rollerDiv.appendChild(rollerLine)
+            arrowsWrapper.appendChild(rollerDiv)
+        }
+        
+        rollersWrapper.appendChild(arrowsWrapper)
+    }
+}
+
+function generateRolls(winItems){
+    rollersWrapper.innerHTML = ''
+    lastWonItems = winItems // Zapisz wygrane przedmioty
+    
+    if (multiCount > 0) {
+        // Tworzymy kontener dla strzałek
+        let arrowsWrapper = document.createElement('div')
+        arrowsWrapper.className = 'roller-arrows-wrapper'
+        
+        // Dodajemy strzałki TYLKO JEDNĄ NA GÓRZE I JEDNĄ NA DOLE
+        let arrowTop = document.createElement('div')
+        arrowTop.className = 'global-arrow top'
+        arrowTop.textContent = '▼'
+        arrowsWrapper.appendChild(arrowTop)
+        
+        let arrowBottom = document.createElement('div')
+        arrowBottom.className = 'global-arrow bottom'
+        arrowBottom.textContent = '▲'
+        arrowsWrapper.appendChild(arrowBottom)
+        
+        // Dodajemy linię łączącą strzałki (tylko dla multiCount > 1)
+        if (multiCount > 1) {
+            let connector = document.createElement('div')
+            connector.className = 'arrow-connector'
+            connector.style.height = (multiCount * 130 - 30) + 'px' // 130px na roller minus odstępy
+            connector.style.top = '15px' // Zaczyna się pod górną strzałką
+            arrowsWrapper.appendChild(connector)
+        }
+        
+        // Tworzymy rollery z animacją
+        for(let j=0;j<multiCount;j++){
+            let rollerDiv = document.createElement('div')
+            rollerDiv.className = 'multi-roller-container'
+            rollerDiv.style.marginBottom = (j === multiCount-1 ? '5px' : '10px')
+            
+            let rollerLine = document.createElement('div')
+            rollerLine.className='roller'
+            rollerLine.id = `roller-${j}`
+            
+            // Generuj więcej elementów dla płynniejszej animacji
+            const totalItems = 60
+            // DODAJEMY WIĘCEJ ELEMENTÓW Z WYGRANYM NA ŚRODKU
+            const middlePosition = Math.floor(totalItems / 2) // Środek tablicy
+            
+            for(let i=0;i<totalItems;i++){
+                let it = (i === middlePosition) ? winItems[j] : weightedRandom()
+                let d=document.createElement('div')
+                d.className=`item ${it.rarity}`
+                d.innerHTML=`${it.name}<span>${it.price} PLN</span>`
+                rollerLine.appendChild(d)
+            }
+            
+            rollerDiv.appendChild(rollerLine)
+            arrowsWrapper.appendChild(rollerDiv)
+            
+            // Oblicz przesunięcie aby wygrany był DOKŁADNIE na środku (pomiędzy strzałkami)
+            setTimeout(() => {
+                const itemWidth = 160 // min-width: 140px + margin: 10px + 10px = 160px
+                const containerWidth = rollerDiv.offsetWidth
+                
+                // Wylicz pozycję środkowego elementu
+                // middlePosition * itemWidth to pozycja środkowego elementu
+                // (containerWidth / 2) to środek kontenera
+                // Odejmujemy połowę szerokości itema aby był wyśrodkowany
+                const offset = (middlePosition * itemWidth) - (containerWidth / 2) + (itemWidth / 2)
+                
+                // Reset pozycji na początek i dodaj opóźnienie dla płynnej animacji
+                rollerLine.style.transition = 'none'
+                rollerLine.style.transform = 'translateX(0)'
+                
+                // Force reflow
+                rollerLine.offsetHeight;
+                
+                rollerLine.style.transition = 'transform 4s cubic-bezier(.1,.9,.2,1)'
+                rollerLine.style.transform = `translateX(-${offset}px)`
+            }, 100);
+        }
+        
+        rollersWrapper.appendChild(arrowsWrapper)
+    }
+}
+
+function openSpin(){
+if(balance<currentCase.price*multiCount)return alert('Brak środków')
+balance -= currentCase.price*multiCount
+updateBalance()
+let wins=[]
+for(let i=0;i<multiCount;i++)wins.push(weightedRandom())
+generateRolls(wins)
+setTimeout(()=>{
+wins.forEach(win=>inventory.push({...win,selected:false}))
+renderInventory()
+saveState()
+dropModal.style.display='flex'
+dropContent.innerHTML = wins.map(win=>`<div class="item ${win.rarity}" style="margin:0 auto 10px">${win.name}</div><div>${win.price} PLN</div>`).join('<hr style="border-top:1px solid #fff;margin:5px 0">')
+},4200)
+}
+
+function sellAllDrops() {
+    if (lastWonItems.length === 0) return
+    
+    let totalGain = 0
+    lastWonItems.forEach(item => {
+        totalGain += item.price
+    })
+    
+    balance += totalGain
+    updateBalance()
+    saveState()
+    
+    closeDrop()
+}
+
+function showDrop(item){
+    lastWonItems = [item] // Zapisz jako ostatni wygrany przedmiot
+    dropModal.style.display='flex'
+    dropContent.innerHTML=`<div class="item ${item.rarity}" style="margin:0 auto 10px">${item.name}</div><div>${item.price} PLN</div>`
+}
+function closeDrop(){
+    dropModal.style.display='none'
+    lastWonItems = [] // Wyczyść po zamknięciu
+}
+
+function renderInventory(){
+inventoryItems.innerHTML=''
+inventory.forEach(i=>{
+let d=document.createElement('div')
+d.className=`inv-item ${i.rarity} ${i.selected?'selected':''}`
+d.innerHTML=`${i.name}<span>${i.price} PLN</span>`  // POPRAWIONE: i.price zamiast it.price
+d.onclick=()=>{i.selected=!i.selected;renderInventory();saveState()}
+inventoryItems.appendChild(d)
+})
+}
+
+function sellSelected(){
+let gain=0
+inventory=inventory.filter(i=>{
+if(i.selected){gain+=i.price;return false}
+return true
+})
+balance+=gain
+updateBalance()
+renderInventory()
+saveState()
+}
+
+function selectAll(){inventory.forEach(i=>i.selected=true);renderInventory();saveState()}
+function toggleInventory(){inventoryEl.classList.toggle('open')}
+function updateBalance(){balanceText.textContent=`Saldo: ${balance} PLN`}
+function addBalance(a){balance+=a;updateBalance();saveState()}
+
+function openCase(c){
+currentCase=c
+cases.style.display='none'
+caseView.style.display='block'
+backX.style.display='block'
+caseTitle.innerHTML=`${c.name}<small>${c.price} PLN</small>`
+dropList.innerHTML=items.map(i=>`<div class="item ${i.rarity}">${i.name}<span>${i.price} PLN • ${i.chance}%</span></div>`).join('')
+renderMultiOpen()
+updateOpenBtn()
+showRollers() // Pokazuje puste rollery od razu
+}
+
+function showTopup(){cases.style.display='none';caseView.style.display='none';topup.style.display='block';backX.style.display='block'}
+function showCases(){topup.style.display='none';caseView.style.display='none';cases.style.display='flex';backX.style.display='none'}
+
+renderCases()
+renderInventory()
+updateBalance()
+</script>
+</body>
+</html>
